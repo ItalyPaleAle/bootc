@@ -1,9 +1,9 @@
 name: k3s
 containerfile: Containerfile
-version: 1.37.2+k3s1
+version: 1.37.3+k3s1
 checksums: |-
-  265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda  k3s
-  a779ccf1e5e2e33a62f5a29c2f1c0bbf99431e100579d4c10f0aa0742a6aa84b  k3s-arm64
+  08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c  k3s
+  7bbdc4f00188922273a26ab6309a9faa5ae197bd9665a2c30f9449a51693af84  k3s-arm64
 cmds:
   updateVersion: |
     curl -sL "https://api.github.com/repos/k3s-io/k3s/releases/latest" \
