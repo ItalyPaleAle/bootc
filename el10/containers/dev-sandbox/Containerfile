@@ -1,0 +1,18 @@
+ARG BASE_IMAGE
+
+FROM ${BASE_IMAGE}
+
+# The root filesystem of a bootc system is read-only, so the Nix store lives in /var/lib/nix and is bind-mounted onto /nix at boot
+COPY nix-store-directory.service nix.mount /usr/lib/systemd/system/
+COPY nix-store.tmpfiles.conf /usr/lib/tmpfiles.d/nix-store.conf
+
+RUN <<EOT
+  set -euxo pipefail
+
+  chmod 0644 \
+    /usr/lib/systemd/system/nix-store-directory.service \
+    /usr/lib/systemd/system/nix.mount \
+    /usr/lib/tmpfiles.d/nix-store.conf
+
+  systemctl enable nix.mount
+EOT

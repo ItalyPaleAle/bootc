@@ -526,6 +526,24 @@ jobs:
             --result-file .out/server-mochi.json
           echo "imageName=$(jq -r '.[0].imageName' .out/server-mochi.json)" >> "$GITHUB_OUTPUT"
           echo "digest=$(jq -r '.[0].digest' .out/server-mochi.json)" >> "$GITHUB_OUTPUT"
+
+      - name: "Build and push container image: dev-sandbox"
+        id: build-and-push-dev-sandbox
+        if: success() && contains(fromJson(matrix.containers), 'dev-sandbox')
+        run: |
+          set -euo pipefail
+          .bin/tools \
+            build \
+            dev-sandbox \
+            --default-base-image "${{ matrix.baseImage }}" \
+            --work-dir "./${{ matrix.workDir }}" \
+            --repository "${{ env.REGISTRY }}/${{ env.IMAGE_NAME_BASE }}/${{ matrix.baseImage }}/" \
+            --platform podman \
+            --push \
+            --tag "$(date +"%Y%m%d")" \
+            --result-file .out/dev-sandbox.json
+          echo "imageName=$(jq -r '.[0].imageName' .out/dev-sandbox.json)" >> "$GITHUB_OUTPUT"
+          echo "digest=$(jq -r '.[0].digest' .out/dev-sandbox.json)" >> "$GITHUB_OUTPUT"
       # END GENERATED build steps
 
       # Attestations run in this job because pushing them to the registry needs the login above.
@@ -649,5 +667,13 @@ jobs:
         with:
           subject-name: ${{ steps.build-and-push-server-mochi.outputs.imageName }}
           subject-digest: ${{ steps.build-and-push-server-mochi.outputs.digest }}
+          push-to-registry: true
+
+      - name: "Container image attestation: dev-sandbox"
+        if: steps.build-and-push-dev-sandbox.outcome == 'success'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.build-and-push-dev-sandbox.outputs.imageName }}
+          subject-digest: ${{ steps.build-and-push-dev-sandbox.outputs.digest }}
           push-to-registry: true
       # END GENERATED attestation steps

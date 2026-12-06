@@ -1,0 +1,39 @@
+name: nix
+containerfile: Containerfile
+version: 2.31.6-1.el10_3
+checksums: |-
+  270969163524816cf8280e530a008a3e79115923a9303d1990fa5f9de5899b57  nix-2.31.6-1.el10_3.x86_64.rpm
+  9e31c20a0f47e972226d8cef51165bfa53d46544bfd72ff72b875319e882ff2b  nix-core-2.31.6-1.el10_3.x86_64.rpm
+  a99722ed8048acc3c23b9f398f2147b9dba2d12086672b71d3f4f269d123d56d  nix-libs-2.31.6-1.el10_3.x86_64.rpm
+  b03849be321363bd0621a1e0799d68004d1dfee03ba297c12d5efb2ded759755  nix-2.31.6-1.el10_3.aarch64.rpm
+  e6237e653e21eeb3582d5adadad895ce992ce75ef98e29a3cd4a35297feaf32f  nix-core-2.31.6-1.el10_3.aarch64.rpm
+  6f7fc0f2e9e241e39ec28fe3013cbe771409f968668d04c955c00be8146b939f  nix-libs-2.31.6-1.el10_3.aarch64.rpm
+  eb4ec99fc77c56f2869323d992a17980dab6d5b7410952ede25e846035935a4e  nix-daemon-2.31.6-1.el10_3.noarch.rpm
+  d13161f1be90dec5d2a305f85caeec33b52f0f35de3353a41843579f39041778  nix-filesystem-2.31.6-1.el10_3.noarch.rpm
+  8988935314e10e39a2dab062d7db85405a37e989fe9b224c63bf5fad9524e09c  nix-legacy-2.31.6-1.el10_3.noarch.rpm
+  a3f483c856bf1a78e30109b8a58d4a22383e3156cb7ec58b69fa654efb1dc1f1  nix-system-2.31.6-1.el10_3.noarch.rpm
+cmds:
+  updateVersion: |
+    set -euo pipefail
+    # The latest build in EPEL 10, as version-release: a rebuild of the same Nix version is a different set of packages
+    curl -fsSL "https://mdapi.fedoraproject.org/epel10/pkg/nix" \
+      | jq -r '"\(.version)-\(.release)"'
+  updateChecksums: |-
+    set -euo pipefail
+    VERSION_RELEASE=$(curl -fsSL "https://mdapi.fedoraproject.org/epel10/pkg/nix" \
+      | jq -r '"\(.version)-\(.release)"')
+    VERSION="${VERSION_RELEASE%-*}"
+    RELEASE="${VERSION_RELEASE##*-}"
+    # Every package the Containerfile installs, for both architectures, from Fedora's build system
+    for PKG in \
+      x86_64/nix x86_64/nix-core x86_64/nix-libs \
+      aarch64/nix aarch64/nix-core aarch64/nix-libs \
+      noarch/nix-daemon noarch/nix-filesystem noarch/nix-legacy noarch/nix-system
+    do
+      ARCH="${PKG%%/*}"
+      RPM="${PKG#*/}-${VERSION_RELEASE}.${ARCH}.rpm"
+      SHA=$(curl -fsSL "https://kojipkgs.fedoraproject.org/packages/nix/${VERSION}/${RELEASE}/${ARCH}/${RPM}" \
+        | sha256sum \
+        | cut -d " " -f 1)
+      echo "${SHA}  ${RPM}"
+    done

@@ -38,11 +38,13 @@ containers:
   - server-atlas
   - server-boba
   - server-mochi
+  - dev-sandbox
 apps:
   - alloy
   - cloudflared
   - gotop
   - k3s
+  - nix
   - restic
   - tailscale
   - yq

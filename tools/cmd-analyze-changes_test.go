@@ -44,7 +44,7 @@ func TestAnalyzeChanges(t *testing.T) {
 	allEl10 := []string{
 		"base", "tailscale", "zfs", "monitoring", "monitoring-zfs", "k3s", "server", "server-zfs",
 		"server-k3s", "server-k3s-zfs", "server-worker", "server-worker-zfs", "server-atlas",
-		"server-boba", "server-mochi",
+		"server-boba", "server-mochi", "dev-sandbox",
 	}
 
 	tests := []struct {

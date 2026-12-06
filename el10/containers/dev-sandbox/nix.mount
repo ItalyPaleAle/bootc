@@ -1,0 +1,16 @@
+# The Nix store and its database, kept in /var because that's the only place a bootc system keeps state in
+# The image has /nix as a mount point
+[Unit]
+Description=Nix store
+Documentation=https://nix.dev/manual/nix/stable/
+Requires=nix-store-directory.service
+After=nix-store-directory.service
+
+[Mount]
+What=/var/lib/nix
+Where=/nix
+Type=none
+Options=bind
+
+[Install]
+WantedBy=local-fs.target

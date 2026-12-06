@@ -14,6 +14,7 @@ Images:
 - [`zfs`](#zfs-image): Includes ZFS as a kernel module (built on top of `base`)
 - [`monitoring`](#monitoring-image): Includes Grafana Alloy (built on top of `base`)
 - [`monitoring-zfs`](#monitoring-zfs-image): Includes Grafana Alloy (built on top of `zfs`)
+- [`dev-sandbox`](#dev-sandbox-image): Includes the Nix package manager, for machines that run coding agents (built on top of `server`)
 
 These images are built using GitHub Actions at least bi-weekly.
 
@@ -141,6 +142,41 @@ ghcr.io/italypaleale/bootc/alma-linux-9/monitoring-zfs:latest
 
 Source: [el10](./el10/containers/monitoring-zfs/), [el9](./el9/containers/monitoring-zfs/)
 
+## `dev-sandbox` image
+
+Includes:
+
+- Everything in the `server` image: the [`base` image](#base-image), plus Tailscale, Grafana Alloy, restic and gotop
+- [Nix](https://nixos.org/) in multi-user mode, with flakes enabled. The EPEL build is pinned in the [`nix` app](./el10/apps/nix/), and `update-versions` moves it to the latest one.
+
+Image:
+
+```text
+ghcr.io/italypaleale/bootc/alma-linux-10/dev-sandbox:latest
+```
+
+Source: [el10](./el10/containers/dev-sandbox/)
+
+### Using Nix
+
+The `nix` command and its daemon come with the image and update with it. The store and everything installed in it live in `/var/lib/nix`, which is bind-mounted onto `/nix` at boot.
+
+Each user installs packages in their own profile, which is in their `PATH` after they log in again:
+
+```sh
+nix profile add nixpkgs#nodejs_26
+nix profile upgrade --all
+```
+
+The packages come from `nixpkgs-unstable`. Old profile generations keep their packages in the store until they're removed:
+
+```sh
+# As each user
+nix profile wipe-history --older-than 30d
+# As root
+sudo nix store gc
+```
+
 ## Build images
 
 The repository contains a CLI tool in the [tools](./tools/) directory, which can be used to build images. This is the same tool used in this repo's GitHub Actions.
@@ -179,11 +215,7 @@ To build images locally, you will need these tools installed:
 
 ### Adding a container
 
-The build and attestation steps of the [Build Containers](./.github/workflows/build-containers.yaml) workflow are generated from the config files, between the `BEGIN GENERATED` and `END GENERATED` markers. After adding a container to a `config.yaml`, or removing one, regenerate them:
-
-```sh
-.bin/tools update-pipeline
-```
+See [DEVELOPMENT.md](./DEVELOPMENT.md) for how images are put together, and the steps to add an image or an app.
 
 ## Use with RHEL
 
