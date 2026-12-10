@@ -2,14 +2,14 @@ baseImages:
   alma-linux-10:
     image: quay.io/almalinuxorg/almalinux-bootc
     tag: "10"
-    digest: sha256:5469d37d3a45e0a56d1d857540972246461858547bfb6f7e61118f53bc51af2a
+    digest: sha256:643f3286bb9e23fd83f9919314ef6adf3f004756397513adb2e17987b3e4265a
     architectures:
       - amd64
       - arm64
   alma-linux-rpi-10:
     image: quay.io/almalinuxorg/almalinux-bootc-rpi
     tag: "10"
-    digest: sha256:1b2487a6f5089669ac8e0be25583c24ca78772f7441173d341c7aa821d56c05d
+    digest: sha256:349e239410bcd3dc1668113af14c350bbcd96a77cdb423e87f81d71c20cf2275
     architectures:
       - arm64
   centos-stream-10:
