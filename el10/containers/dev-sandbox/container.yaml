@@ -3,4 +3,4 @@ baseImage: 'server' # ../server
 baseImages:
   - 'alma-linux-10'
 apps:
-  - 'nix'
+  - 'mise'

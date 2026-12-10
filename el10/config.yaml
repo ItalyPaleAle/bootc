@@ -44,7 +44,7 @@ apps:
   - cloudflared
   - gotop
   - k3s
-  - nix
+  - mise
   - restic
   - tailscale
   - yq

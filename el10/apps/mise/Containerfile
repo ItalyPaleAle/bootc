@@ -1,0 +1,53 @@
+ARG VERSION_MISE
+ARG CHECKSUMS_MISE
+
+RUN <<EOT
+  set -euxo pipefail
+
+  # Add mise, fetching the pre-compiled release archive from the official GitHub repository
+  ARCH=$(uname -m)
+  case "${ARCH}" in
+    x86_64) ARCH="x64" ;;
+    aarch64) ARCH="arm64" ;;
+    *) echo "Unsupported architecture ${ARCH}"; exit 1 ;;
+  esac
+
+  TARBALL="mise-v${VERSION_MISE}-linux-${ARCH}.tar.gz"
+  mkdir -p /tmp/mise
+  curl -fsSL -o "/tmp/mise/${TARBALL}" "https://github.com/jdx/mise/releases/download/v${VERSION_MISE}/${TARBALL}"
+
+  # Verify the archive against its own checksum line so a missing entry fails rather than going unchecked
+  echo "${CHECKSUMS_MISE}" \
+    | awk -v file="${TARBALL}" '$2 == file' \
+    | (cd /tmp/mise && sha256sum --check --strict)
+
+  tar -xzf "/tmp/mise/${TARBALL}" -C /tmp/mise
+  install -D -m 0755 /tmp/mise/mise/bin/mise /usr/local/bin/mise
+  install -D -m 0644 /tmp/mise/mise/man/man1/mise.1 /usr/local/share/man/man1/mise.1
+  rm -rf /tmp/mise
+
+  # Disable mise self-update because the binary lives in the read-only OS image and updates with bootc
+  install -d -m 0755 /usr/local/lib/mise
+  cat <<'CONF' > /usr/local/lib/mise/mise-self-update-instructions.toml
+message = "mise is managed by the OS image and updates with bootc upgrade.\n"
+CONF
+  chmod 0644 /usr/local/lib/mise/mise-self-update-instructions.toml
+
+  # Activate mise in interactive Bash shells and add shims for non-interactive login shells
+  cat <<'CONF' > /etc/profile.d/mise.sh
+if [ -n "${BASH_VERSION:-}" ] && [ -z "${POSIXLY_CORRECT:-}" ]; then
+  case "$-" in
+    *i*) eval "$(/usr/local/bin/mise activate bash)" ;;
+    *)   eval "$(/usr/local/bin/mise activate bash --shims)" ;;
+  esac
+elif [ -n "${HOME:-}" ]; then
+  case ":${PATH:-}:" in
+    *":${HOME}/.local/share/mise/shims:"*) ;;
+    *) export PATH="${HOME}/.local/share/mise/shims:${PATH:-}" ;;
+  esac
+fi
+CONF
+  chmod 0644 /etc/profile.d/mise.sh
+
+  /usr/local/bin/mise --version
+EOT

@@ -36,7 +36,7 @@ A bootc system mounts the root filesystem read-only; only `/etc` and `/var` are 
 
 - **Put files in `/usr`:** Files in `/usr` (such as systemd units in `/usr/lib/systemd/system` and tmpfiles in `/usr/lib/tmpfiles.d`) are replaced on every update.
 - **`/etc` is three-way merged:** Locally modified files in `/etc` keep the host's version on update, ignoring changes from the image.
-- **`/var` is only copied on initial install:** Updates and `bootc switch` ignore `/var` from the image. Create `/var` directories via `tmpfiles.d`, or a oneshot unit if needed before local filesystems are mounted (see [`dev-sandbox`](./el10/containers/dev-sandbox/) for its Nix store).
+- **`/var` is only copied on initial install:** Updates and `bootc switch` ignore `/var` from the image. Create `/var` directories via `tmpfiles.d`, or a oneshot unit if needed before local filesystems are mounted.
 - **Use `sysusers.d` for users and groups:** Because `/etc/passwd` and `/etc/group` are modified locally, users added in the image do not reach existing hosts. `systemd-sysusers` creates them at boot from `/usr/lib/sysusers.d`.
 - **Enable services in the image:** Run `systemctl enable` in the `Containerfile`.
 - **Clean up package caches:** End each `RUN` with `dnf clean all`.
@@ -69,7 +69,7 @@ EOT
    baseImages:
      - 'alma-linux-10'
    apps:
-     - 'nix'
+     - 'mise'
    ```
 
    | Property | Meaning |
@@ -123,7 +123,7 @@ EOT
 
    `update-versions` rewrites `app.yaml` and drops YAML comments, so put comments inside the shell commands.
 
-   Always pin an exact version, and download it from a source that keeps old releases. A repository that only carries the latest build, such as EPEL, breaks the build as soon as it publishes a new one. The [`nix`](./el10/apps/nix/) app pins an EPEL build and downloads it from Fedora's Koji, which keeps every build.
+   Always pin an exact version, and download it from a source that keeps old releases, such as GitHub Releases or Fedora's Koji. A repository that only carries the latest build, such as EPEL, breaks the build as soon as it publishes a new one.
 
 2. Add a `Containerfile` without a `FROM` instruction (it is appended to the image's `Containerfile`), reading `VERSION_<APP>` and `CHECKSUMS_<APP>`:
 
@@ -137,7 +137,7 @@ EOT
    EOT
    ```
 
-   Check every downloaded file against `CHECKSUMS_<APP>`. With several files, check each against its own line, as the `nix` app does: `sha256sum --check --ignore-missing` passes a file that's missing from the list.
+   Check every downloaded file against `CHECKSUMS_<APP>`. Check each file against its own line, as the [`mise`](./el10/apps/mise/) app does: `sha256sum --check --ignore-missing` passes a file that's missing from the list.
 
    Apps run after the image's own `Containerfile`, so enabling an app's services belongs in the app.
 

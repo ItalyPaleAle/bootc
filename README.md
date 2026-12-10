@@ -14,7 +14,7 @@ Images:
 - [`zfs`](#zfs-image): Includes ZFS as a kernel module (built on top of `base`)
 - [`monitoring`](#monitoring-image): Includes Grafana Alloy (built on top of `base`)
 - [`monitoring-zfs`](#monitoring-zfs-image): Includes Grafana Alloy (built on top of `zfs`)
-- [`dev-sandbox`](#dev-sandbox-image): Includes the Nix package manager, for machines that run coding agents (built on top of `server`)
+- [`dev-sandbox`](#dev-sandbox-image): Includes mise, for machines that run coding agents (built on top of `server`)
 
 These images are built using GitHub Actions at least bi-weekly.
 
@@ -147,7 +147,7 @@ Source: [el10](./el10/containers/monitoring-zfs/), [el9](./el9/containers/monito
 Includes:
 
 - Everything in the `server` image: the [`base` image](#base-image), plus Tailscale, Grafana Alloy, restic and gotop
-- [Nix](https://nixos.org/) in multi-user mode, with flakes enabled. The EPEL build is pinned in the [`nix` app](./el10/apps/nix/), and `update-versions` moves it to the latest one.
+- [mise](https://mise.jdx.dev/), pinned in the [`mise` app](./el10/apps/mise/) and kept up to date by `update-versions`.
 
 Image:
 
@@ -157,24 +157,21 @@ ghcr.io/italypaleale/bootc/alma-linux-10/dev-sandbox:latest
 
 Source: [el10](./el10/containers/dev-sandbox/)
 
-### Using Nix
+### Using mise
 
-The `nix` command and its daemon come with the image and update with it. The store and everything installed in it live in `/var/lib/nix`, which is bind-mounted onto `/nix` at boot.
+The `mise` binary comes with the image and updates with it (`mise self-update` is disabled). Interactive Bash shells activate `mise` automatically via `/etc/profile.d/mise.sh`, and non-interactive login shells put `~/.local/share/mise/shims` on `PATH`.
 
-Each user installs packages in their own profile, which is in their `PATH` after they log in again:
+Each user installs tools in their own home directory (`~/.local/share/mise`), which persists across image updates:
 
 ```sh
-nix profile add nixpkgs#nodejs_26
-nix profile upgrade --all
+mise use -g node@24
+mise upgrade
 ```
 
-The packages come from `nixpkgs-unstable`. Old profile generations keep their packages in the store until they're removed:
+To remove tool versions that are no longer referenced by any config:
 
 ```sh
-# As each user
-nix profile wipe-history --older-than 30d
-# As root
-sudo nix store gc
+mise prune
 ```
 
 ## Build images

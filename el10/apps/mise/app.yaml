@@ -1,0 +1,19 @@
+name: mise
+containerfile: Containerfile
+version: 2026.12.6
+checksums: |-
+  b9feb492d97f0005cb26c6f3be4a7f217cd14937be6d3eae1214254e1cf2a8b6  mise-v2026.12.6-linux-arm64.tar.gz
+  073b574ef96a105ce36b0a7cfd714f5f2030b4da6639a5189e08cf95d32377a8  mise-v2026.12.6-linux-x64.tar.gz
+cmds:
+  updateVersion: |
+    set -euo pipefail
+    curl -fsSL "https://api.github.com/repos/jdx/mise/releases/latest" \
+      | jq -r '.tag_name' \
+      | cut -c 2-
+  updateChecksums: |-
+    set -euo pipefail
+    URL=$(curl -fsSL "https://api.github.com/repos/jdx/mise/releases/latest" \
+      | jq -r '.assets[] | select(.name == "SHASUMS256.txt") | .browser_download_url')
+    curl -fsSL "${URL}" \
+      | sed 's|  \./|  |' \
+      | grep -E '  mise-v[^ ]+-linux-(x64|arm64)\.tar\.gz$'
