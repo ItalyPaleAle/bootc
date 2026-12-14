@@ -1,9 +1,9 @@
 name: yq
 containerfile: Containerfile
-version: 4.54.3
+version: 4.55.1
 checksums: |-
-  89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67 yq_linux_arm64
-  129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973 yq_linux_amd64
+  76c6825d yq_linux_arm64
+  9b46bc91 yq_linux_amd64
 cmds:
   updateVersion: |
     curl -Ls "https://api.github.com/repos/mikefarah/yq/releases/latest" \
