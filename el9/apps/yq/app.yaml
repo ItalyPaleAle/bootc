@@ -10,11 +10,15 @@ cmds:
       | jq '.tag_name' -r \
       | cut -c 2-
   updateChecksums: |-
-    URL=$(curl -sL https://api.github.com/repos/mikefarah/yq/releases/latest \
-      | jq -r '.assets[] | select(.name == "checksums") | .browser_download_url')
-    # See: https://github.com/mikefarah/yq/blob/master/scripts/extract-checksum.sh
-    curl -sL $URL \
-      | grep "yq_linux_amd64 \|yq_linux_arm64 " \
-      | sed 's/  /\t/g' \
-      | cut -f1,19 \
-      | awk '{ print $2 " " $1}'
+    set -o pipefail
+    curl -fsSL "https://api.github.com/repos/mikefarah/yq/releases/tags/v${1:?missing release version}" \
+      | jq -er '
+          INDEX(.assets[]; .name) as $assets
+          | ["yq_linux_arm64", "yq_linux_amd64"]
+          | map(. as $name | ($assets[$name].digest // "") as $digest
+              | if ($digest | test("\\Asha256:[0-9a-fA-F]{64}\\z")) then
+                  "\($digest | ltrimstr("sha256:"))  \($name)"
+                else
+                  error("missing or invalid SHA256 digest for \($name)")
+                end)
+          | .[]'

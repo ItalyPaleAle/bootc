@@ -47,10 +47,10 @@ func runProcess(opts runProcessOpts) error {
 	return cmd.Run()
 }
 
-func runShellScript(script string, stdout io.Writer, noConsole bool) error {
+func runShellScript(script string, stdout io.Writer, noConsole bool, args ...string) error {
 	return runProcess(runProcessOpts{
 		Name:      "/bin/bash",
-		Args:      []string{"-c", script},
+		Args:      append([]string{"-c", script, "bash"}, args...),
 		Stdout:    stdout,
 		NoConsole: noConsole,
 	})

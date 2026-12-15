@@ -119,7 +119,7 @@ EOT
        …
    ```
 
-   `update-versions` runs `cmds.updateVersion` to update `version` (skipping `ignoredVersions`) and, if set, `cmds.updateChecksums` to update `checksums` in `sha256sum --check` format. `cmds.updateChecksums` doesn't receive the new version, so it must look up the latest one itself. Compiled apps can also specify `builderContainerfiles` for separate builder stages.
+   `update-versions` runs `cmds.updateVersion` to update `version` (skipping `ignoredVersions`). It runs `cmds.updateChecksums`, when configured, for version changes or to repair malformed checksums. The command receives the selected version as `$1` and returns checksums in `sha256sum --check` format. Compiled apps can also specify `builderContainerfiles` for separate builder stages.
 
    `update-versions` rewrites `app.yaml` and drops YAML comments, so put comments inside the shell commands.
 

@@ -6,12 +6,30 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/regclient/regclient"
 	"github.com/spf13/cobra"
 )
+
+var sha256ChecksumLine = regexp.MustCompile(`^\\?([[:xdigit:]]{64}[ \t].+|SHA256 \(.+\) = [[:xdigit:]]{64})$`)
+
+func validSHA256Checksums(checksums string) bool {
+	found := false
+	for line := range strings.SplitSeq(checksums, "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if !sha256ChecksumLine.MatchString(line) {
+			return false
+		}
+		found = true
+	}
+	return found
+}
 
 func init() {
 	flags := &updateVersionsFlags{}
@@ -86,30 +104,38 @@ func init() {
 				version := strings.TrimSpace(out.String())
 				fmt.Fprintf(os.Stderr, "  Latest version: %s\n", version)
 
-				if version == app.Version {
-					// Version hasn't changed, so nothing to do
-					fmt.Fprint(os.Stderr, "  App is already at the latest version\n")
-					continue
-				} else if len(app.IgnoredVersions) > 0 && slices.Contains(app.IgnoredVersions, version) {
-					// Version is ignored
+				if slices.Contains(app.IgnoredVersions, version) {
 					fmt.Fprint(os.Stderr, "  Latest version is in the ignore list\n")
 					continue
 				}
 
-				app.Version = version
-				updated = append(updated, fmt.Sprintf("App %s: %s", appName, version))
+				versionChanged := version != app.Version
+				if !versionChanged && (app.Cmds.UpdateChecksums == "" || validSHA256Checksums(app.Checksums)) {
+					fmt.Fprint(os.Stderr, "  App is already at the latest version\n")
+					continue
+				}
 
-				// Fetch the updated checksum if needed
+				// Fetch checksums for a new version or repair malformed checksums for the current version.
 				if app.Cmds.UpdateChecksums != "" {
 					out.Reset()
-					err = runShellScript(app.Cmds.UpdateChecksums, out, true)
+					err = runShellScript(app.Cmds.UpdateChecksums, out, true, version)
 					if err != nil {
 						return fmt.Errorf("failed to get updated checksum for app '%s': %w", appName, err)
 					}
 					checksum := strings.TrimSpace(out.String())
+					if !validSHA256Checksums(checksum) {
+						return fmt.Errorf("invalid SHA256 checksums for app '%s'", appName)
+					}
 
 					app.Checksums = checksum
 					fmt.Fprint(os.Stderr, "  Updated checksum\n")
+				}
+
+				app.Version = version
+				if versionChanged {
+					updated = append(updated, fmt.Sprintf("App %s: %s", appName, version))
+				} else {
+					updated = append(updated, fmt.Sprintf("App %s: repaired checksums for %s", appName, version))
 				}
 
 				// Save the updated app
