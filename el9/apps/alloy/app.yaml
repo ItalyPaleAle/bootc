@@ -1,6 +1,6 @@
 name: alloy
 containerfile: Containerfile
-version: 1.23.0
+version: 1.22.1
 cmds:
   updateVersion: |
     curl -Ls "https://api.github.com/repos/grafana/alloy/releases/latest" \
@@ -9,3 +9,4 @@ cmds:
 ignoredVersions:
   - 1.10.1
   - 1.21.0
+  - 1.23.0
