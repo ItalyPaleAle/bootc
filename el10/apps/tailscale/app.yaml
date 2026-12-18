@@ -1,6 +1,6 @@
 name: tailscale
 containerfile: Containerfile
-version: 1.106.7
+version: 1.106.6
 cmds:
   updateVersion: |
     curl -Ls "https://api.github.com/repos/tailscale/tailscale/releases/latest" \
@@ -12,3 +12,4 @@ ignoredVersions:
   - 1.96.3
   - 1.98.5
   - 1.102.5
+  - 1.106.7
