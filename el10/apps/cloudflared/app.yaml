@@ -1,9 +1,9 @@
 name: cloudflared
 containerfile: Containerfile
-version: 2026.12.1
+version: 2026.12.2
 checksums: |-
-  46cf0a31e441728939e13667b656fa20ef359753ffc150233d6e2b6b8bf1c91d  cloudflared-linux-aarch64.rpm
-  0d7e78f67e45442d63ce4d4589799b2e57e1802a12c5024a284bdc6ee0f80730  cloudflared-linux-x86_64.rpm
+  fc1b3dddfa246150175fc4cfd398ca84a40b04001762e84a1e72235dc6deac5b  cloudflared-linux-aarch64.rpm
+  1048a92517d5aa041e3bc3756fea2877a20e3464ff880c7510e2ecae1f590f17  cloudflared-linux-x86_64.rpm
 cmds:
   updateVersion: |
     curl -Ls "https://api.github.com/repos/cloudflare/cloudflared/releases/latest" \
