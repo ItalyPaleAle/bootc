@@ -2,7 +2,7 @@ baseImages:
   alma-linux-9:
     image: quay.io/almalinuxorg/almalinux-bootc
     tag: "9"
-    digest: sha256:3fa9c2f899bb30c75ad515274b4a72f1d0471b7d1c7cf0fdc515ee971ff7fadb
+    digest: sha256:ba00efe35aad30ddaefa89feb37419e3d840274647d9fa29bec4ad391d5e7832
     architectures:
       - amd64
       - arm64
