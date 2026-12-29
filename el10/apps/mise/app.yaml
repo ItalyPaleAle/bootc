@@ -1,9 +1,9 @@
 name: mise
 containerfile: Containerfile
-version: 2026.12.20
+version: 2026.12.21
 checksums: |-
-  69ce9f96697c82258e71e89d68c0b09a3714d775c94b832e7dd9ddf2225103cc  mise-v2026.12.20-linux-arm64.tar.gz
-  2c3a843e47389f2556cd09751e5f4b863f1e4c8ddfe8b50f83852853cfc6b200  mise-v2026.12.20-linux-x64.tar.gz
+  ecc1d979f75d7d055c3416231582c9322f8327f3597f66a352ce5b240dcfc44d  mise-v2026.12.21-linux-arm64.tar.gz
+  2faaf2ca717f18a97600f3801a168ac8d8de44f0190e529937e0b917b874f132  mise-v2026.12.21-linux-x64.tar.gz
 cmds:
   updateVersion: |
     set -euo pipefail
